@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuis Interaktif PLSV &amp; PtLSV Kelas 7 (40 Soal)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .katex {
+      font-size: 1.05em;
+    }
+    .nav-pill.active {
+      background-color: #0f766e;
+      color: #ffffff;
+      border-color: #0f766e;
+    }
+    .nav-pill.answered-correct {
+      background-color: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
+    .nav-pill.answered-wrong {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header Sticky -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-teal-700 text-white flex items-center justify-center font-extrabold text-sm shadow-sm">
+          =&le;
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-lg font-extrabold text-slate-900 tracking-tight">Kuis PLSV &amp; PtLSV Kelas 7 (40 Soal)</h1>
+          <p class="text-xs text-slate-500">Latihan 2 &amp; 3 Langkah: 20 PLSV + 20 PtLSV (Masing-masing 15 Langsung &amp; 5 Cerita)</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div id="save-status" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">
+          Tersimpan Otomatis
+        </div>
+        <div class="bg-slate-50 border border-slate-200 px-3.5 py-1.5 rounded-xl text-right">
+          <div class="text-[10px] font-bold text-slate-500 uppercase">Terjawab</div>
+          <div id="progress-label" class="text-xs sm:text-sm font-extrabold text-teal-700">0 / 40</div>
+        </div>
+        <button type="button" onclick="toggleNavDrawer()" class="lg:hidden px-3 py-2 rounded-xl bg-teal-700 text-white text-xs font-bold">
+          Navigasi
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Banner Offline -->
+  <div id="offline-banner" class="hidden bg-amber-500 text-slate-950 text-xs sm:text-sm font-bold text-center py-2 px-4">
+    Koneksi terputus — tenang, semua jawabanmu tetap aman tersimpan secara lokal di perangkat ini.
+  </div>
+
+  <!-- Kontainer Utama -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Panel Navigasi Soal -->
+    <aside id="nav-panel" class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs lg:sticky lg:top-24 space-y-4 hidden lg:block">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold text-slate-900">Navigasi 40 Soal</h2>
+        <button type="button" onclick="toggleNavDrawer(false)" class="lg:hidden text-xs font-bold text-slate-500">Tutup</button>
+      </div>
+
+      <!-- Filter Cepat -->
+      <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+        <button type="button" onclick="setFilter('all')" id="filter-all" class="py-1.5 rounded-lg bg-teal-700 text-white">Semua</button>
+        <button type="button" onclick="setFilter('unanswered')" id="filter-unanswered" class="py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Kosong</button>
+        <button type="button" onclick="setFilter('wrong')" id="filter-wrong" class="py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Salah</button>
+      </div>
+
+      <!-- Grid Nomor 1 - 40 -->
+      <div id="nav-grid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-1.5">
+        <!-- Diisi oleh JS -->
+      </div>
+
+      <!-- Legenda -->
+      <div class="pt-2 border-t border-slate-100 space-y-1.5 text-[11px] text-slate-600">
+        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-teal-700 inline-block"></span> Soal aktif</div>
+        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-emerald-200 border border-emerald-400 inline-block"></span> Benar</div>
+        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-rose-200 border border-rose-400 inline-block"></span> Salah</div>
+        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> Belum dijawab</div>
+      </div>
+
+      <!-- Ringkasan Skor -->
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-xs">
+        <div class="flex justify-between"><span class="text-slate-600">Benar:</span><span id="stat-correct" class="font-bold text-emerald-700">0</span></div>
+        <div class="flex justify-between"><span class="text-slate-600">Salah:</span><span id="stat-wrong" class="font-bold text-rose-700">0</span></div>
+        <div class="flex justify-between"><span class="text-slate-600">Skor (0–100):</span><span id="stat-score" class="font-extrabold text-teal-700">0</span></div>
+      </div>
+
+      <button type="button" onclick="openResetModal()" class="w-full py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+        Reset Semua Jawaban
+      </button>
+    </aside>
+
+    <!-- Area Soal Aktif -->
+    <main class="lg:col-span-9 space-y-5">
+
+      <!-- Kartu Soal -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-xs space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="q-number-badge" class="px-3 py-1 rounded-lg bg-teal-700 text-white text-xs font-extrabold">Soal 1 / 40</span>
+            <span id="q-category-badge" class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">PLSV — Langsung</span>
+          </div>
+          <span id="q-status-badge" class="text-xs font-bold text-slate-400">Belum dijawab</span>
+        </div>
+
+        <div id="q-text" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed"></div>
+
+        <!-- Opsi Jawaban -->
+        <div id="q-options" class="grid grid-cols-1 gap-3"></div>
+
+        <!-- Umpan Balik Instan -->
+        <div id="q-feedback" class="hidden p-4 sm:p-5 rounded-2xl border text-xs sm:text-sm leading-relaxed space-y-1.5"></div>
+
+        <!-- Tombol Navigasi Bawah -->
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+          <button type="button" onclick="prevQuestion()" id="btn-prev" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition disabled:opacity-40">
+            &larr; Sebelumnya
+          </button>
+          <button type="button" onclick="nextQuestion()" id="btn-next" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold shadow-sm transition">
+            Berikutnya &rarr;
+          </button>
+        </div>
+      </section>
+
+      <!-- Kartu Rekap Akhir -->
+      <section id="summary-card" class="hidden bg-gradient-to-br from-teal-900 to-slate-900 text-white rounded-2xl p-6 sm:p-8 shadow-md space-y-4">
+        <div class="inline-block px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold uppercase">
+          Rekap Hasil Kuis
+        </div>
+        <h2 class="text-2xl font-extrabold">Evaluasi 40 Soal PLSV &amp; PtLSV Kelas 7</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="bg-white/10 rounded-xl p-3">
+            <div class="text-xs text-teal-200">Terjawab</div>
+            <div id="sum-answered" class="text-xl font-extrabold">0/40</div>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3">
+            <div class="text-xs text-emerald-300">Benar</div>
+            <div id="sum-correct" class="text-xl font-extrabold text-emerald-300">0</div>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3">
+            <div class="text-xs text-rose-300">Salah</div>
+            <div id="sum-wrong" class="text-xl font-extrabold text-rose-300">0</div>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3">
+            <div class="text-xs text-amber-300">Nilai Akhir</div>
+            <div id="sum-score" class="text-xl font-extrabold text-amber-300">0</div>
+          </div>
+        </div>
+        <p id="sum-note" class="text-sm text-teal-100 leading-relaxed"></p>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Modal Konfirmasi Reset -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <h3 class="text-lg font-extrabold text-slate-900">Reset Semua Jawaban?</h3>
+      <p class="text-sm text-slate-600">Seluruh jawaban pada kuis PLSV &amp; PtLSV kelas 7 ini akan dihapus dan dimulai kembali dari nomor 1.</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          Batal
+        </button>
+        <button type="button" onclick="confirmReset()" class="px-4 py-2 rounded-xl bg-rose-600 text-sm font-bold text-white hover:bg-rose-700">
+          Ya, Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'kuis_plsv_ptlsv_kls7_40_v1';
+    const DB_NAME = 'KuisPlsvPtLsvKls7DB';
+    const STORE_NAME = 'quiz_state';
+
+    // 40 Soal Baru: 20 PLSV (15 langsung + 5 cerita) & 20 PtLSV (15 langsung + 5 cerita)
+    // Fokus pada penyelesaian 2 langkah & 3 langkah untuk siswa kelas 7
+    const RAW_QUESTIONS = [
+      // ==================== PLSV LANGSUNG (1–15) ====================
+      { cat: 'PLSV — Langsung (2 Langkah)', q: 'Nilai $x$ yang memenuhi persamaan $3x + 5 = 20$ adalah...', opts: ['$5$', '$7$', '$4$', '$6$'], ans: 0, exp: 'Langkah 1: $3x = 20 - 5 = 15$. Langkah 2: $x = 15 \\div 3 = 5$.' },
+      { cat: 'PLSV — Langsung (2 Langkah)', q: 'Penyelesaian dari persamaan $4x - 7 = 17$ adalah...', opts: ['$6$', '$5$', '$4$', '$7$'], ans: 0, exp: 'Langkah 1: $4x = 17 + 7 = 24$. Langkah 2: $x = 24 \\div 4 = 6$.' },
+      { cat: 'PLSV — Langsung (2 Langkah)', q: 'Nilai $x$ dari persamaan $2x + 9 = 3$ adalah...', opts: ['$-3$', '$3$', '$-6$', '$6$'], ans: 0, exp: 'Langkah 1: $2x = 3 - 9 = -6$. Langkah 2: $x = -6 \\div 2 = -3$.' },
+      { cat: 'PLSV — Langsung (2 Langkah)', q: 'Penyelesaian dari persamaan $5x - 8 = 12$ adalah...', opts: ['$4$', '$2$', '$3$', '$5$'], ans: 0, exp: 'Langkah 1: $5x = 12 + 8 = 20$. Langkah 2: $x = 20 \\div 5 = 4$.' },
+      { cat: 'PLSV — Langsung (2 Langkah)', q: 'Nilai $x$ yang memenuhi $-2x + 11 = 3$ adalah...', opts: ['$4$', '$-4$', '$7$', '$-7$'], ans: 0, exp: 'Langkah 1: $-2x = 3 - 11 = -8$. Langkah 2: $x = (-8) \\div (-2) = 4$.' },
+      { cat: 'PLSV — Langsung (2 Langkah)', q: 'Penyelesaian dari $\\frac{x}{3} + 4 = 9$ adalah...', opts: ['$15$', '$12$', '$18$', '$9$'], ans: 0, exp: 'Langkah 1: $\\frac{x}{3} = 9 - 4 = 5$. Langkah 2: $x = 5 \\times 3 = 15$.' },
+      { cat: 'PLSV — Langsung (2 Langkah)', q: 'Nilai $x$ yang memenuhi $\\frac{x}{2} - 6 = 1$ adalah...', opts: ['$14$', '$10$', '$12$', '$8$'], ans: 0, exp: 'Langkah 1: $\\frac{x}{2} = 1 + 6 = 7$. Langkah 2: $x = 7 \\times 2 = 14$.' },
+      { cat: 'PLSV — Langsung (2 Langkah)', q: 'Penyelesaian dari persamaan $7x + 4 = 25$ adalah...', opts: ['$3$', '$4$', '$2$', '$5$'], ans: 0, exp: 'Langkah 1: $7x = 25 - 4 = 21$. Langkah 2: $x = 21 \\div 7 = 3$.' },
+      { cat: 'PLSV — Langsung (3 Langkah)', q: 'Nilai $x$ yang memenuhi $5x - 4 = 2x + 11$ adalah...', opts: ['$5$', '$3$', '$4$', '$6$'], ans: 0, exp: 'Langkah 1: $5x - 2x = 11 + 4$. Langkah 2: $3x = 15$. Langkah 3: $x = 15 \\div 3 = 5$.' },
+      { cat: 'PLSV — Langsung (3 Langkah)', q: 'Penyelesaian dari $6x + 3 = 4x + 15$ adalah...', opts: ['$6$', '$5$', '$4$', '$7$'], ans: 0, exp: 'Langkah 1: $6x - 4x = 15 - 3$. Langkah 2: $2x = 12$. Langkah 3: $x = 12 \\div 2 = 6$.' },
+      { cat: 'PLSV — Langsung (3 Langkah)', q: 'Nilai $x$ yang memenuhi $3(x + 2) = 21$ adalah...', opts: ['$5$', '$6$', '$7$', '$4$'], ans: 0, exp: 'Langkah 1: $3x + 6 = 21$. Langkah 2: $3x = 21 - 6 = 15$. Langkah 3: $x = 15 \\div 3 = 5$.' },
+      { cat: 'PLSV — Langsung (3 Langkah)', q: 'Penyelesaian dari $2(x - 4) = 10$ adalah...', opts: ['$9$', '$7$', '$8$', '$6$'], ans: 0, exp: 'Langkah 1: $2x - 8 = 10$. Langkah 2: $2x = 10 + 8 = 18$. Langkah 3: $x = 18 \\div 2 = 9$.' },
+      { cat: 'PLSV — Langsung (3 Langkah)', q: 'Nilai $x$ yang memenuhi $4(x - 1) = 2x + 8$ adalah...', opts: ['$6$', '$5$', '$4$', '$3$'], ans: 0, exp: 'Langkah 1: $4x - 4 = 2x + 8$. Langkah 2: $4x - 2x = 8 + 4 \\implies 2x = 12$. Langkah 3: $x = 6$.' },
+      { cat: 'PLSV — Langsung (3 Langkah)', q: 'Penyelesaian dari $8x - 10 = 3x + 15$ adalah...', opts: ['$5$', '$4$', '$3$', '$6$'], ans: 0, exp: 'Langkah 1: $8x - 3x = 15 + 10$. Langkah 2: $5x = 25$. Langkah 3: $x = 25 \\div 5 = 5$.' },
+      { cat: 'PLSV — Langsung (3 Langkah)', q: 'Nilai $x$ yang memenuhi $2(x + 3) = x + 11$ adalah...', opts: ['$5$', '$4$', '$6$', '$7$'], ans: 0, exp: 'Langkah 1: $2x + 6 = x + 11$. Langkah 2: $2x - x = 11 - 6$. Langkah 3: $x = 5$.' },
+
+      // ==================== PLSV CERITA (16–20) ====================
+      { cat: 'PLSV — Cerita (2 Langkah)', q: 'Harga $3$ buku tulis ditambah uang parkir Rp2.000 adalah Rp17.000. Jika harga $1$ buku tulis adalah $x$, berapakah harga $1$ buku tulis?', opts: ['Rp5.000', 'Rp4.000', 'Rp6.000', 'Rp5.500'], ans: 0, exp: 'Model: $3x + 2.000 = 17.000$. Langkah 1: $3x = 15.000$. Langkah 2: $x = \\text{Rp}5.000$.' },
+      { cat: 'PLSV — Cerita (2 Langkah)', q: 'Sebuah bilangan dikalikan $4$ lalu dikurangi $5$ hasilnya $23$. Bilangan tersebut adalah...', opts: ['$7$', '$6$', '$8$', '$5$'], ans: 0, exp: 'Model: $4x - 5 = 23$. Langkah 1: $4x = 28$. Langkah 2: $x = 7$.' },
+      { cat: 'PLSV — Cerita (3 Langkah)', q: 'Keliling sebuah persegi panjang adalah $30\\text{ cm}$. Jika panjangnya $(x + 3)\\text{ cm}$ dan lebarnya $x\\text{ cm}$, nilai $x$ adalah...', opts: ['$6$', '$5$', '$7$', '$4$'], ans: 0, exp: 'Langkah 1: $2(x + 3 + x) = 30 \\implies 2(2x + 3) = 30$. Langkah 2: $2x + 3 = 15 \\implies 2x = 12$. Langkah 3: $x = 6$.' },
+      { cat: 'PLSV — Cerita (3 Langkah)', q: 'Umur Raka sekarang $x$ tahun, dan umur kakaknya $(x + 4)$ tahun. Jika jumlah umur mereka $26$ tahun, umur Raka adalah...', opts: ['$11$ tahun', '$10$ tahun', '$12$ tahun', '$13$ tahun'], ans: 0, exp: 'Langkah 1: $x + (x + 4) = 26 \\implies 2x + 4 = 26$. Langkah 2: $2x = 22$. Langkah 3: $x = 11$ tahun.' },
+      { cat: 'PLSV — Cerita (2 Langkah)', q: 'Tita membeli $2$ kotak pensil dengan harga masing-masing $x$ rupiah dan sebuah penghapus Rp3.000. Total belanja Tita Rp21.000. Harga $1$ kotak pensil adalah...', opts: ['Rp9.000', 'Rp8.000', 'Rp10.000', 'Rp7.500'], ans: 0, exp: 'Model: $2x + 3.000 = 21.000$. Langkah 1: $2x = 18.000$. Langkah 2: $x = \\text{Rp}9.000$.' },
+
+      // ==================== PtLSV LANGSUNG (21–35) ====================
+      { cat: 'PtLSV — Langsung (2 Langkah)', q: 'Penyelesaian dari pertidaksamaan $2x + 3 > 11$ adalah...', opts: ['$x > 4$', '$x < 4$', '$x > 5$', '$x > 3$'], ans: 0, exp: 'Langkah 1: $2x > 11 - 3 = 8$. Langkah 2: $x > 8 \\div 2 = 4$.' },
+      { cat: 'PtLSV — Langsung (2 Langkah)', q: 'Penyelesaian dari pertidaksamaan $3x - 5 \\le 10$ adalah...', opts: ['$x \\le 5$', '$x \\ge 5$', '$x < 5$', '$x \\le 4$'], ans: 0, exp: 'Langkah 1: $3x \\le 10 + 5 = 15$. Langkah 2: $x \\le 15 \\div 3 = 5$.' },
+      { cat: 'PtLSV — Langsung (2 Langkah)', q: 'Penyelesaian dari pertidaksamaan $4x + 1 < 17$ adalah...', opts: ['$x < 4$', '$x > 4$', '$x \\le 4$', '$x < 3$'], ans: 0, exp: 'Langkah 1: $4x < 17 - 1 = 16$. Langkah 2: $x < 16 \\div 4 = 4$.' },
+      { cat: 'PtLSV — Langsung (2 Langkah)', q: 'Penyelesaian dari pertidaksamaan $5x - 6 \\ge 9$ adalah...', opts: ['$x \\ge 3$', '$x \\le 3$', '$x > 3$', '$x \\ge 4$'], ans: 0, exp: 'Langkah 1: $5x \\ge 9 + 6 = 15$. Langkah 2: $x \\ge 15 \\div 5 = 3$.' },
+      { cat: 'PtLSV — Langsung (2 Langkah)', q: 'Penyelesaian dari pertidaksamaan $-2x + 5 < 11$ adalah...', opts: ['$x > -3$', '$x < -3$', '$x > 3$', '$x < 3$'], ans: 0, exp: 'Langkah 1: $-2x < 11 - 5 = 6$. Langkah 2: Bagi $-2$ (tanda dibalik): $x > -3$.' },
+      { cat: 'PtLSV — Langsung (2 Langkah)', q: 'Penyelesaian dari pertidaksamaan $-3x + 2 \\ge 14$ adalah...', opts: ['$x \\le -4$', '$x \\ge -4$', '$x \\le 4$', '$x \\ge 4$'], ans: 0, exp: 'Langkah 1: $-3x \\ge 14 - 2 = 12$. Langkah 2: Bagi $-3$ (tanda dibalik): $x \\le -4$.' },
+      { cat: 'PtLSV — Langsung (2 Langkah)', q: 'Penyelesaian dari pertidaksamaan $\\frac{x}{2} + 3 \\le 7$ adalah...', opts: ['$x \\le 8$', '$x \\ge 8$', '$x \\le 4$', '$x < 8$'], ans: 0, exp: 'Langkah 1: $\\frac{x}{2} \\le 7 - 3 = 4$. Langkah 2: $x \\le 4 \\times 2 = 8$.' },
+      { cat: 'PtLSV — Langsung (2 Langkah)', q: 'Penyelesaian dari pertidaksamaan $\\frac{x}{3} - 2 > 1$ adalah...', opts: ['$x > 9$', '$x < 9$', '$x > 6$', '$x > 3$'], ans: 0, exp: 'Langkah 1: $\\frac{x}{3} > 1 + 2 = 3$. Langkah 2: $x > 3 \\times 3 = 9$.' },
+      { cat: 'PtLSV — Langsung (3 Langkah)', q: 'Penyelesaian dari pertidaksamaan $4x - 3 > 2x + 7$ adalah...', opts: ['$x > 5$', '$x < 5$', '$x > 4$', '$x > 6$'], ans: 0, exp: 'Langkah 1: $4x - 2x > 7 + 3$. Langkah 2: $2x > 10$. Langkah 3: $x > 5$.' },
+      { cat: 'PtLSV — Langsung (3 Langkah)', q: 'Penyelesaian dari pertidaksamaan $7x + 2 \\le 5x + 12$ adalah...', opts: ['$x \\le 5$', '$x \\ge 5$', '$x \\le 4$', '$x < 5$'], ans: 0, exp: 'Langkah 1: $7x - 5x \\le 12 - 2$. Langkah 2: $2x \\le 10$. Langkah 3: $x \\le 5$.' },
+      { cat: 'PtLSV — Langsung (3 Langkah)', q: 'Penyelesaian dari pertidaksamaan $2(x + 3) < 14$ adalah...', opts: ['$x < 4$', '$x > 4$', '$x < 5$', '$x < 3$'], ans: 0, exp: 'Langkah 1: $2x + 6 < 14$. Langkah 2: $2x < 8$. Langkah 3: $x < 4$.' },
+      { cat: 'PtLSV — Langsung (3 Langkah)', q: 'Penyelesaian dari pertidaksamaan $3(x - 2) \\ge 9$ adalah...', opts: ['$x \\ge 5$', '$x \\le 5$', '$x > 5$', '$x \\ge 4$'], ans: 0, exp: 'Langkah 1: $3x - 6 \\ge 9$. Langkah 2: $3x \\ge 15$. Langkah 3: $x \\ge 5$.' },
+      { cat: 'PtLSV — Langsung (3 Langkah)', q: 'Penyelesaian dari pertidaksamaan $5(x - 1) \\le 3x + 7$ adalah...', opts: ['$x \\le 6$', '$x \\ge 6$', '$x \\le 5$', '$x < 6$'], ans: 0, exp: 'Langkah 1: $5x - 5 \\le 3x + 7$. Langkah 2: $2x \\le 12$. Langkah 3: $x \\le 6$.' },
+      { cat: 'PtLSV — Langsung (3 Langkah)', q: 'Penyelesaian dari pertidaksamaan $x + 5 < 3x - 3$ adalah...', opts: ['$x > 4$', '$x < 4$', '$x > -4$', '$x < -4$'], ans: 0, exp: 'Langkah 1: $x - 3x < -3 - 5$. Langkah 2: $-2x < -8$. Langkah 3: Bagi $-2$ (tanda dibalik): $x > 4$.' },
+      { cat: 'PtLSV — Langsung (3 Langkah)', q: 'Penyelesaian dari pertidaksamaan $2(x - 3) > x - 1$ adalah...', opts: ['$x > 5$', '$x < 5$', '$x > 4$', '$x > 6$'], ans: 0, exp: 'Langkah 1: $2x - 6 > x - 1$. Langkah 2: $2x - x > -1 + 6$. Langkah 3: $x > 5$.' },
+
+      // ==================== PtLSV CERITA (36–40) ====================
+      { cat: 'PtLSV — Cerita (2 Langkah)', q: 'Santi membawa uang Rp50.000. Ia membeli $1$ buku seharga Rp14.000 dan sisanya untuk membeli $x$ pulpen seharga Rp4.000 per buah. Banyak pulpen terbanyak yang dapat dibeli Santi adalah...', opts: ['$9$ pulpen', '$8$ pulpen', '$10$ pulpen', '$7$ pulpen'], ans: 0, exp: 'Model: $14.000 + 4.000x \\le 50.000$. Langkah 1: $4.000x \\le 36.000$. Langkah 2: $x \\le 9$. Jadi maksimal $9$ pulpen.' },
+      { cat: 'PtLSV — Cerita (2 Langkah)', q: 'Batas berat sebuah kotak adalah tidak lebih dari $25\\text{ kg}$. Kotak itu sudah berisi buku seberat $7\\text{ kg}$, dan akan diisi $x$ paket masing-masing $3\\text{ kg}$. Banyak paket maksimal adalah...', opts: ['$6$ paket', '$5$ paket', '$7$ paket', '$8$ paket'], ans: 0, exp: 'Model: $7 + 3x \\le 25$. Langkah 1: $3x \\le 18$. Langkah 2: $x \\le 6$ paket.' },
+      { cat: 'PtLSV — Cerita (3 Langkah)', q: 'Keliling persegi panjang dengan panjang $(x + 2)\\text{ cm}$ dan lebar $4\\text{ cm}$ tidak lebih dari $28\\text{ cm}$. Batas nilai $x$ adalah...', opts: ['$x \\le 8$', '$x \\ge 8$', '$x \\le 6$', '$x < 8$'], ans: 0, exp: 'Langkah 1: $2(x + 2 + 4) \\le 28 \\implies 2(x + 6) \\le 28$. Langkah 2: $x + 6 \\le 14$. Langkah 3: $x \\le 8$.' },
+      { cat: 'PtLSV — Cerita (2 Langkah)', q: 'Biaya masuk wahana Rp10.000 ditambah Rp5.000 per permainan. Jika Budi hanya punya uang Rp35.000, banyak permainan maksimal yang dapat ia coba adalah...', opts: ['$5$ permainan', '$4$ permainan', '$6$ permainan', '$7$ permainan'], ans: 0, exp: 'Model: $10.000 + 5.000x \\le 35.000$. Langkah 1: $5.000x \\le 25.000$. Langkah 2: $x \\le 5$ permainan.' },
+      { cat: 'PtLSV — Cerita (2 Langkah)', q: 'Suatu bilangan dikalikan $2$ lalu ditambah $4$ hasilnya lebih dari $16$. Batas nilai bilangan tersebut adalah...', opts: ['$x > 6$', '$x < 6$', '$x \\ge 6$', '$x > 5$'], ans: 0, exp: 'Model: $2x + 4 > 16$. Langkah 1: $2x > 12$. Langkah 2: $x > 6$.' }
+    ];
+
+    // Acak deterministik yang memastikan distribusi kunci jawaban A/B/C/D seimbang (tidak berpola & tidak dominan)
+    function seededShuffleOptions(options, correctIndex, seed) {
+      const indexed = options.map((text, i) => ({ text, isCorrect: i === correctIndex }));
+      let s = seed * 9301 + 49297;
+      for (let i = indexed.length - 1; i > 0; i--) {
+        s = (s * 1664525 + 1013904223) % 4294967296;
+        const j = s % (i + 1);
+        [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+      }
+      return {
+        options: indexed.map(x => x.text),
+        answer: indexed.findIndex(x => x.isCorrect)
+      };
+    }
+
+    const QUESTIONS = RAW_QUESTIONS.map((item, idx) => {
+      const shuffled = seededShuffleOptions(item.opts, item.ans, idx + 59);
+      return {
+        id: idx + 1,
+        cat: item.cat,
+        q: item.q,
+        options: shuffled.options,
+        answer: shuffled.answer,
+        exp: item.exp
+      };
+    });
+
+    let state = {
+      currentIndex: 0,
+      filter: 'all',
+      answers: {}
+    };
+
+    function openDB() {
+      return new Promise((resolve) => {
+        if (!('indexedDB' in window)) return resolve(null);
+        try {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(STORE_NAME)) {
+              req.result.createObjectStore(STORE_NAME);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    async function saveState() {
+      const payload = JSON.stringify(state);
+      try { localStorage.setItem(STORAGE_KEY, payload); } catch {}
+      try { window.name = 'KUIS_PLSV_KLS7_BACKUP:' + payload; } catch {}
+      const db = await openDB();
+      if (db) {
+        try {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(state, 'main');
+        } catch {}
+      }
+      const statusEl = document.getElementById('save-status');
+      if (statusEl) {
+        statusEl.textContent = navigator.onLine ? 'Tersimpan Otomatis' : 'Tersimpan Lokal (Offline)';
+      }
+    }
+
+    async function loadState() {
+      let loaded = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) loaded = JSON.parse(raw);
+      } catch {}
+
+      if (!loaded) {
+        const db = await openDB();
+        if (db) {
+          loaded = await new Promise((resolve) => {
+            try {
+              const tx = db.transaction(STORE_NAME, 'readonly');
+              const req = tx.objectStore(STORE_NAME).get('main');
+              req.onsuccess = () => resolve(req.result || null);
+              req.onerror = () => resolve(null);
+            } catch {
+              resolve(null);
+            }
+          });
+        }
+      }
+
+      if (!loaded && typeof window.name === 'string' && window.name.startsWith('KUIS_PLSV_KLS7_BACKUP:')) {
+        try {
+          loaded = JSON.parse(window.name.replace('KUIS_PLSV_KLS7_BACKUP:', ''));
+        } catch {}
+      }
+
+      if (loaded && typeof loaded === 'object' && loaded.answers) {
+        state = {
+          currentIndex: Math.max(0, Math.min(QUESTIONS.length - 1, Number(loaded.currentIndex) || 0)),
+          filter: ['all', 'unanswered', 'wrong'].includes(loaded.filter) ? loaded.filter : 'all',
+          answers: loaded.answers
+        };
+      }
+    }
+
+    function renderMath(el) {
+      if (typeof renderMathInElement === 'function' && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function setFilter(f) {
+      state.filter = f;
+      ['all', 'unanswered', 'wrong'].forEach(key => {
+        const btn = document.getElementById('filter-' + key);
+        if (!btn) return;
+        btn.className = key === f
+          ? 'py-1.5 rounded-lg bg-teal-700 text-white'
+          : 'py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+      renderNavGrid();
+      saveState();
+    }
+
+    function renderNavGrid() {
+      const grid = document.getElementById('nav-grid');
+      grid.innerHTML = '';
+
+      QUESTIONS.forEach((q, idx) => {
+        const ans = state.answers[q.id];
+        const hasAns = ans !== undefined;
+        const isCorrect = hasAns && ans === q.answer;
+
+        let visible = true;
+        if (state.filter === 'unanswered') visible = !hasAns;
+        if (state.filter === 'wrong') visible = hasAns && !isCorrect;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = String(q.id);
+
+        let cls = 'nav-pill py-2 rounded-lg border text-xs font-bold transition ';
+        if (idx === state.currentIndex) cls += 'active ';
+        else if (hasAns && isCorrect) cls += 'answered-correct ';
+        else if (hasAns && !isCorrect) cls += 'answered-wrong ';
+        else cls += 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 ';
+
+        if (!visible) cls += 'opacity-30 ';
+
+        btn.className = cls;
+        btn.onclick = () => {
+          state.currentIndex = idx;
+          renderAll();
+          toggleNavDrawer(false);
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      const ans = state.answers[q.id];
+      const hasAns = ans !== undefined;
+      const isCorrect = hasAns && ans === q.answer;
+      const letters = ['A', 'B', 'C', 'D'];
+
+      document.getElementById('q-number-badge').textContent = `Soal ${q.id} / ${QUESTIONS.length}`;
+      document.getElementById('q-category-badge').textContent = q.cat;
+
+      const statusBadge = document.getElementById('q-status-badge');
+      if (!hasAns) {
+        statusBadge.textContent = 'Belum dijawab';
+        statusBadge.className = 'text-xs font-bold text-slate-400';
+      } else if (isCorrect) {
+        statusBadge.textContent = 'Benar';
+        statusBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+      } else {
+        statusBadge.textContent = 'Salah';
+        statusBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800';
+      }
+
+      document.getElementById('q-text').innerHTML = q.q;
+
+      const optsEl = document.getElementById('q-options');
+      optsEl.innerHTML = '';
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        let cls = 'w-full p-4 rounded-xl border-2 text-left flex items-center gap-3.5 transition ';
+
+        if (!hasAns) {
+          cls += 'border-slate-200 bg-white hover:border-teal-500 hover:bg-teal-50/40 text-slate-900 cursor-pointer';
+        } else if (idx === q.answer) {
+          cls += 'border-emerald-500 bg-emerald-50 text-emerald-950';
+        } else if (idx === ans) {
+          cls += 'border-rose-500 bg-rose-50 text-rose-950';
+        } else {
+          cls += 'border-slate-200 bg-slate-50 text-slate-400 opacity-75';
+        }
+
+        btn.className = cls;
+        btn.disabled = hasAns;
+        btn.onclick = () => selectAnswer(q.id, idx);
+
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-800 text-xs font-extrabold flex items-center justify-center shrink-0">${letters[idx]}</span>
+          <span class="text-sm sm:text-base font-medium">${opt}</span>
+        `;
+        optsEl.appendChild(btn);
+      });
+
+      const fb = document.getElementById('q-feedback');
+      if (hasAns) {
+        fb.classList.remove('hidden');
+        fb.className = `p-4 sm:p-5 rounded-2xl border text-xs sm:text-sm leading-relaxed space-y-1.5 ${
+          isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'
+        }`;
+        fb.innerHTML = `
+          <div class="font-extrabold">${isCorrect ? 'Jawaban Benar!' : `Jawaban Kurang Tepat — Kunci: ${letters[q.answer]}`}</div>
+          <div>${q.exp}</div>
+        `;
+      } else {
+        fb.classList.add('hidden');
+      }
+
+      document.getElementById('btn-prev').disabled = state.currentIndex === 0;
+      document.getElementById('btn-next').textContent =
+        state.currentIndex === QUESTIONS.length - 1 ? 'Lihat Rekap' : 'Berikutnya →';
+
+      renderMath(document.querySelector('main'));
+    }
+
+    function selectAnswer(qId, optIdx) {
+      if (state.answers[qId] !== undefined) return;
+      state.answers[qId] = optIdx;
+      saveState();
+      renderAll();
+    }
+
+    function prevQuestion() {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function nextQuestion() {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        saveState();
+        renderAll();
+      } else {
+        const sum = document.getElementById('summary-card');
+        sum.classList.remove('hidden');
+        sum.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function updateStats() {
+      const total = QUESTIONS.length;
+      let answered = 0;
+      let correct = 0;
+
+      QUESTIONS.forEach(q => {
+        if (state.answers[q.id] !== undefined) {
+          answered++;
+          if (state.answers[q.id] === q.answer) correct++;
+        }
+      });
+
+      const wrong = answered - correct;
+      const score = Math.round((correct / total) * 100);
+
+      document.getElementById('progress-label').textContent = `${answered} / ${total}`;
+      document.getElementById('stat-correct').textContent = String(correct);
+      document.getElementById('stat-wrong').textContent = String(wrong);
+      document.getElementById('stat-score').textContent = String(score);
+
+      document.getElementById('sum-answered').textContent = `${answered}/${total}`;
+      document.getElementById('sum-correct').textContent = String(correct);
+      document.getElementById('sum-wrong').textContent = String(wrong);
+      document.getElementById('sum-score').textContent = String(score);
+
+      const note = document.getElementById('sum-note');
+      if (answered === total) {
+        note.textContent = `Semua 40 soal PLSV & PtLSV telah selesai. Kamu benar ${correct} soal dan salah ${wrong} soal (nilai ${score}/100).`;
+      } else {
+        note.textContent = `Masih ada ${total - answered} soal yang belum dijawab. Gunakan panel navigasi untuk melengkapinya.`;
+      }
+    }
+
+    function renderAll() {
+      renderNavGrid();
+      renderQuestion();
+      updateStats();
+    }
+
+    function toggleNavDrawer(force) {
+      const panel = document.getElementById('nav-panel');
+      if (window.innerWidth >= 1024) return;
+      if (typeof force === 'boolean') {
+        panel.classList.toggle('hidden', !force);
+      } else {
+        panel.classList.toggle('hidden');
+      }
+    }
+
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmReset() {
+      state = { currentIndex: 0, filter: 'all', answers: {} };
+      saveState();
+      closeResetModal();
+      document.getElementById('summary-card').classList.add('hidden');
+      renderAll();
+    }
+
+    function syncNetworkBanner() {
+      const banner = document.getElementById('offline-banner');
+      const statusEl = document.getElementById('save-status');
+      if (navigator.onLine) {
+        banner.classList.add('hidden');
+        statusEl.textContent = 'Tersimpan Otomatis';
+      } else {
+        banner.classList.remove('hidden');
+        statusEl.textContent = 'Tersimpan Lokal (Offline)';
+      }
+    }
+
+    window.addEventListener('online', syncNetworkBanner);
+    window.addEventListener('offline', syncNetworkBanner);
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadState();
+      setFilter(state.filter);
+      renderAll();
+      syncNetworkBanner();
+    });
+  </script>
+</body>
+</html>
